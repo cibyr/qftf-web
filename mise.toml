@@ -1,0 +1,21 @@
+# Build tools for `npm run build` / `npm run build:release`, other than Rust
+# itself (rustup, plus `rustup target add wasm32-unknown-unknown`).
+#
+#   mise trust && mise install
+#
+# With mise shims (rather than `mise activate`), a bare `cargo build` can't
+# find clang: ring's build script runs it from outside this directory, where
+# the shim has no version. `npm run build` is fine, since the npm shim puts
+# the real tools on PATH; for cargo on its own, use `mise x -- cargo ...`.
+
+[tools]
+node = "24"
+
+# Must be exactly the `wasm-bindgen = "=..."` pin in Cargo.toml.
+"github:wasm-bindgen/wasm-bindgen" = "0.2.106"
+
+# wasm-opt, for release builds.
+"aqua:WebAssembly/binaryen" = "133"
+
+# ring (iroh's `tls-ring`) compiles C for wasm32, which gcc can't do.
+clang = "23"

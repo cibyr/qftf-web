@@ -1,13 +1,9 @@
-use anyhow::{Context, Result};
+use anyhow::Result;
+use iroh::Endpoint;
 use iroh::endpoint::presets;
-use iroh::{Endpoint, EndpointAddr};
 use tracing::level_filters::LevelFilter;
 use tracing_subscriber_wasm::MakeConsoleWriter;
 use wasm_bindgen::{JsError, prelude::wasm_bindgen};
-
-const ALPN: &[u8] = b"QFTFv0";
-const TX_PREFIX: &str = "qftf-tx:";
-const RX_PREFIX: &str = "qftf-rx:";
 
 #[wasm_bindgen(start)]
 fn start() {
@@ -48,23 +44,7 @@ impl QftfInitiator {
     }
 
     async fn do_qftf(&self, txcode: String, rxcode: String) -> Result<()> {
-        let tx_json = txcode
-            .strip_prefix(TX_PREFIX)
-            .context("TXCODE must start with qftf-tx:")?;
-
-        let rx_json = rxcode
-            .strip_prefix(RX_PREFIX)
-            .context("RXCODE must start with qftf-rx:?")?;
-        let rx_addr: EndpointAddr = serde_json::from_str(rx_json).context("couldn't parse rx json")?;
-
-        //  * connect to receiver's endpoint, send FT json
-        tracing::info!("Connecting to receiver");
-        let connection = self.endpoint.connect(rx_addr, ALPN).await?;
-        tracing::info!("Connected!");
-        let mut s = connection.open_uni().await?;
-        s.write_all(tx_json.as_bytes()).await?;
-        s.finish()?;
-        s.stopped().await?;
+        qftf::initiate(&self.endpoint, &txcode, &rxcode).await?;
 
         tracing::info!("Yay!");
 

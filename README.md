@@ -10,6 +10,7 @@ You'll need:
 * [wasm-bindgen](https://github.com/rustwasm/wasm-bindgen) (`cargo install wasm-bindgen-cli`)
 * `npm` (I'm using node.js v24, installed via [`nvm`](https://github.com/nvm-sh/nvm))
 * `wasm-opt` for release builds (`cargo install wasm-opt --locked`)
+* the [qftf](https://github.com/cibyr/qftf) repo checked out next to this one as `../qft` (the protocol code comes from there; see the `qftf` line in `Cargo.toml`)
 
 Run `npm install` to get the JavaScript dependencies.
 

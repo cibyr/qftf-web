@@ -12,7 +12,7 @@ Two halves bridged by `wasm-bindgen`:
 
 - **Rust → WASM (`src/lib.rs`)** — compiled to `wasm32-unknown-unknown`. Exposes `QftfInitiator` to JS:
   - `spawn()` builds an iroh `Endpoint`.
-  - `trigger_qftf(txcode, rxcode)` strips the `qftf-tx:` / `qftf-rx:` prefixes, parses the rx code as an `EndpointAddr` (JSON), connects over ALPN `QFTFv0`, opens a uni stream, writes the tx descriptor, and waits for the receiver to ack via `stopped()`.
+  - `trigger_qftf(txcode, rxcode)` calls `qftf::initiate` from the [qftf](https://github.com/cibyr/qftf) crate's protocol library (a dependency with `default-features = false`, which leaves out the desktop GUI). That strips the `qftf-tx:` / `qftf-rx:` prefixes, parses the rx code as an `EndpointAddr` (JSON), connects over ALPN `QFTFv0`, opens a uni stream, writes the tx descriptor, and waits for the receiver to ack via `stopped()`. The protocol constants live in that crate; only the two prefixes are repeated in `src/main.js`.
   - `start()` (`#[wasm_bindgen(start)]`) installs the panic hook and tracing-to-console logging. Tracing must use `.without_time()` — `std::time` panics in the browser.
 - **JS glue (`src/main.js`)** — the entry point bundled by esbuild. Drives the camera (`getUserMedia`), runs QR detection via `@undecaf/barcode-detector-polyfill` (zbar WASM), draws detection boxes on a canvas overlay (green = recognized qftf code, red = not), and calls into the WASM module. Codes are read either from scanned QR URLs (`#qftf-tx:`/`#qftf-rx:` in the URL hash) or pasted into the form.
 
