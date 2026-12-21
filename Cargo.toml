@@ -10,7 +10,9 @@ crate-type = ["cdylib", "rlib"]
 anyhow = "1"
 console_error_panic_hook = "0.1.7"
 getrandom = { version = "0.3", features = ["wasm_js"] }
-iroh = { version = "1.6", default-features = false, features = ["tls-ring"] }
+# aws-lc-rs doesn't build for wasm, so this is ring plus ML-KEM: iroh then
+# prefers the post-quantum X25519MLKEM768 key exchange, as the desktop app does.
+iroh = { version = "1.7", default-features = false, features = ["tls-ring-ml-kem"] }
 # The protocol, without the desktop app. Expects the qftf repo to be checked
 # out next to this one; drop `path` to use the published crate instead.
 qftf = { version = "1", path = "../qft", default-features = false }
